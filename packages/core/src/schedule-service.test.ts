@@ -614,7 +614,9 @@ describe('ScheduleService', () => {
       expect(statusOf(item)?.status).toBe('continued')
     })
 
-    it('moves to another account when a limit interrupts a turn with a queued message held', async () => {
+    // Claude exits 143 when stopped, Codex 0; a stop core made is logged as one either way, so the held message moves.
+    it.each([143, 0])('moves to another account when a limit interrupts a turn with a queued message held (stopped agent exits %i)', async (termExitCode) => {
+      daemon.termExitCode = termExitCode
       let active = 'default'
       conversations.setAccounts({
         exists: () => true,

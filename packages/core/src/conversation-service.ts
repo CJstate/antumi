@@ -1611,7 +1611,7 @@ export class ConversationService {
 
   // Stops an agent left idle on another account than its agent's active one, so the next start
   // resumes its session there: how a usage limit's resume moves to the account switched to. One
-  // at work, or waiting on the user, is left as it is; held queued messages are restored on the next stage.
+  // at work, or waiting on the user, is left as it is; messages a failed turn held move to the next stage.
   async leaveSpentAccount(id: string): Promise<void> {
     const current = this.get(id)
     const stage = this.store.latestStage(id, current.agent)
