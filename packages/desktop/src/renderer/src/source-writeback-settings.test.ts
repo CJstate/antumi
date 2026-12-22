@@ -63,3 +63,22 @@ it('offers asking on the issue, with who else may answer, only on a core and sou
   // A tracker that takes no comments cannot be asked on.
   expect(settings(false)).not.toContain('缺信息时在事项上提问')
 })
+
+
+it('shows the custom status hint only when the lane has a stage that accepts custom statuses', () => {
+  const render = (rules: Record<string, unknown>) => renderToStaticMarkup(createElement(SourceWritebackSettings, {
+    provider: 'demo', instance: 'default', config: EMPTY_WRITEBACK,
+    types: [{ id: 'issue', label: 'Issue', rules: rules as never }],
+    lanes: [{ typeId: 'issue', name: 'Issue', mode: 'on' }]
+  }))
+  const fixedPresets = {
+    start: { presets: [{ value: 'in_progress', label: '进行中' }], custom: false },
+    review: { presets: [{ value: 'review', label: '评审中' }], custom: false },
+    done: false
+  }
+  expect(render(fixedPresets)).not.toContain('自己填的状态写平台上显示的名字')
+  expect(render({ ...fixedPresets, done: { presets: [{ value: 'done', label: '已完成' }], custom: false } })).not.toContain('自己填的状态写平台上显示的名字')
+  expect(render({ ...fixedPresets, review: false, done: false })).not.toContain('自己填的状态写平台上显示的名字')
+  expect(render({ start: { custom: true }, review: false, done: false })).toContain('自己填的状态写平台上显示的名字')
+  expect(render({ start: false, review: false, done: { custom: true, presets: [] } })).toContain('自己填的状态写平台上显示的名字')
+})
